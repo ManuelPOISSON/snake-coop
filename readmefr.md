@@ -76,6 +76,12 @@ la partie (4 par défaut). Le choix ne change pas pendant une partie.
 - Les téléphones au-delà du nombre choisi sont spectateurs et prennent une place automatiquement
   dès qu'elle se libère (un téléphone part, ou un nombre de joueurs plus grand est choisi).
 
+## Thème : Serpent ou Lézard
+
+Choisissez **🐍 Snake** ou **🦎 Lizard** sur l'écran principal avant de lancer la partie. C'est
+purement cosmétique : le thème Lizard renomme le jeu dans l'interface et dessine des insectes
+(mouches) à la place des pommes. Les règles, les commandes et les classements sont identiques.
+
 ## Modes de difficulté
 
 Choisissez le mode sur l'écran principal avant de lancer la partie (boutons **Easy** / **Hard**).

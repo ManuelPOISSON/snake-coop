@@ -34,9 +34,9 @@
   #overlay h1 { margin:0; font-size:2.4rem; }
   button { font:inherit; font-size:1.2rem; padding:12px 28px; border:0; border-radius:8px;
            background:#eee; color:#111; cursor:pointer; }
-  #modes, #counts { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
-  .mode, .count { font-size:1rem; padding:8px 14px; background:#444; color:#eee; }
-  .mode.sel, .count.sel { background:#eee; color:#111; font-weight:700; }
+  #themes, #modes, #counts { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .theme, .mode, .count { font-size:1rem; padding:8px 14px; background:#444; color:#eee; }
+  .theme.sel, .mode.sel, .count.sel { background:#eee; color:#111; font-weight:700; }
   #modehint, #counthint { font-size:.9rem; color:#bbb; max-width:300px; }
   #modebadge { font-size:1rem; color:#ccc; }
   aside { width:260px; display:flex; flex-direction:column; gap:16px; align-items:center; }
@@ -66,6 +66,10 @@
         </div>
         <div id="boardTitle"></div>
         <table id="scoreTable"><tbody></tbody></table>
+      </div>
+      <div id="themes">
+        <button class="theme" data-t="snake">🐍 Snake</button>
+        <button class="theme" data-t="lizard">🦎 Lizard</button>
       </div>
       <div id="modes">
         <button class="mode" data-m="easy">Easy</button>
@@ -125,6 +129,35 @@ function unlockAudio() {
 }
 
 // ---- Rendu ----
+// A small fly: translucent wings, dark body, red eyes and legs.
+function drawInsect(cx, cy, cell) {
+  ctx.strokeStyle = '#8a6d3b'; ctx.lineWidth = Math.max(1, cell * .05);
+  for (const side of [-1, 1]) {
+    for (const dy of [-.14, 0, .14]) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + dy * cell);
+      ctx.lineTo(cx + side * cell * .38, cy + dy * cell + cell * .08);
+      ctx.stroke();
+    }
+  }
+  ctx.fillStyle = 'rgba(200,230,255,.65)';
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(cx + side * cell * .17, cy - cell * .1, cell * .12, cell * .26, side * .5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#3a3a2e';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + cell * .05, cell * .14, cell * .27, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ff4d6d';
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(cx + side * cell * .07, cy - cell * .2, cell * .05, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function draw() {
   if (!state) return;
   const n = state.size, cell = canvas.width / n;
@@ -135,10 +168,14 @@ function draw() {
     ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(canvas.width, i * cell); ctx.stroke();
   }
   if (state.apple) {
-    ctx.fillStyle = '#ff4d6d';
-    ctx.beginPath();
-    ctx.arc((state.apple.x + .5) * cell, (state.apple.y + .5) * cell, cell * .38, 0, Math.PI * 2);
-    ctx.fill();
+    const cx = (state.apple.x + .5) * cell, cy = (state.apple.y + .5) * cell;
+    if (state.theme === 'lizard') drawInsect(cx, cy, cell);
+    else {
+      ctx.fillStyle = '#ff4d6d';
+      ctx.beginPath();
+      ctx.arc(cx, cy, cell * .38, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   state.snake.forEach((s, i) => {
     ctx.fillStyle = i === 0 ? '#9be564' : '#4cc35a';
@@ -196,6 +233,9 @@ function render() {
   $('speed').textContent = (1000 / state.interval).toFixed(1);
   for (const el of document.querySelectorAll('.slot'))
     el.classList.toggle('on', !!state.players[el.dataset.d]);
+  const animal = state.theme === 'lizard' ? 'Lizard' : 'Snake';
+  document.title = animal + ' – Display';
+  for (const b of document.querySelectorAll('.theme')) b.classList.toggle('sel', b.dataset.t === state.theme);
   for (const b of document.querySelectorAll('.mode')) b.classList.toggle('sel', b.dataset.m === state.mode);
   $('modehint').textContent = state.mode === 'hard'
     ? 'On every tap, directions are randomly reshuffled between players!'
@@ -210,7 +250,7 @@ function render() {
   const ov = $('overlay');
   ov.classList.toggle('hidden', state.status === 'playing');
   if (state.status === 'waiting') {
-    $('title').textContent = 'Snake';
+    $('title').textContent = animal;
     $('sub').textContent = 'Scan the QR code to join';
     $('start').textContent = 'Play (space)';
   } else if (state.status === 'gameover') {
@@ -237,6 +277,8 @@ function start() {
   if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'start' }));
 }
 $('start').onclick = start;
+for (const b of document.querySelectorAll('.theme'))
+  b.onclick = () => ws.readyState === 1 && ws.send(JSON.stringify({ type: 'theme', theme: b.dataset.t }));
 for (const b of document.querySelectorAll('.mode'))
   b.onclick = () => ws.readyState === 1 && ws.send(JSON.stringify({ type: 'mode', mode: b.dataset.m }));
 for (const b of document.querySelectorAll('.count'))

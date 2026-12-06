@@ -69,6 +69,12 @@ The choice can't be changed during a game.
 - Phones beyond the chosen number are spectators, and take a seat automatically when one frees up
   (a phone leaves, or a higher player count is chosen).
 
+## Theme: Snake or Lizard
+
+Pick **🐍 Snake** or **🦎 Lizard** on the main display before starting the game. It is purely
+cosmetic: the Lizard theme renames the game in the UI and draws insects (flies) instead of apples.
+The rules, controls and scoreboards are exactly the same.
+
 ## Difficulty modes
 
 Pick the mode on the main display before starting the game (**Easy** / **Hard** buttons).

@@ -150,6 +150,7 @@ function connect() {
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
     if (m.type === 'state') {
+      document.title = (m.theme === 'lizard' ? 'Lizard' : 'Snake') + ' – Controller';
       renderGameOver(m);
     } else if (m.type === 'assigned') {
       showDirections(m.dirs);

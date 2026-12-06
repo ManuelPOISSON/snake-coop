@@ -92,6 +92,7 @@ const server = http.createServer(async (req, res) => {
 const game = new Game(24);
 const wss = new WebSocketServer({ server });
 let mode = 'easy'; // 'easy' | 'hard' (hard: directions are reshuffled on every tap)
+let theme = 'snake'; // 'snake' | 'lizard': purely cosmetic (names and drawing of the animal and its food)
 let playerCount = 4; // 2 | 3 | 4: how many phones share the 4 directions
 let seats = new Array(playerCount).fill(null); // seat index -> controller socket
 let layout = deal(); // seat index -> directions that seat controls
@@ -156,7 +157,7 @@ function snapshot() {
   seats.forEach((ws, i) => {
     if (ws) for (const d of layout[i]) taken[d] = true;
   });
-  return { type: 'state', ...game.state(), players: taken, playerCount, mode, board: boardView() };
+  return { type: 'state', ...game.state(), players: taken, playerCount, mode, theme, board: boardView() };
 }
 
 // Scoreboard shown after a game over (null the rest of the time).
@@ -254,6 +255,14 @@ wss.on('connection', (ws) => {
       return;
     }
 
+    if (msg.type === 'theme' && ws.role === 'display') {
+      if ((msg.theme === 'snake' || msg.theme === 'lizard') && game.status !== 'playing') {
+        theme = msg.theme;
+        pushState();
+      }
+      return;
+    }
+
     if (msg.type === 'players' && ws.role === 'display') {
       if (PLAYER_COUNTS.includes(msg.count) && game.status !== 'playing') {
         playerCount = msg.count;
@@ -294,7 +303,7 @@ wss.on('connection', (ws) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log('Cooperative Snake server started');
+  console.log('Cooperative Snake / Lizard server started');
   console.log(`  Main display : http://localhost:${PORT}/`);
   console.log(`  Players (QR) : ${BASE_URL}/play`);
   if (!cliIp && !process.env.PUBLIC_URL) {
